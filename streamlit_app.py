@@ -15,16 +15,16 @@ except Exception:
     hf_token = os.environ.get("HF_TOKEN")
 
 @st.cache_resource
-def load_model():
+def load_model(token):
     base = "Qwen/Qwen2.5-0.5B-Instruct"
     adapter = "CJDGFJDF/kkadmegtessIA"
-    tok = AutoTokenizer.from_pretrained(adapter, token=hf_token)
-    model = AutoModelForCausalLM.from_pretrained(base, torch_dtype=torch.float32, token=hf_token)
-    model = PeftModel.from_pretrained(model, adapter, token=hf_token)
+    tok = AutoTokenizer.from_pretrained(adapter, token=token)
+    model = AutoModelForCausalLM.from_pretrained(base, torch_dtype=torch.float16, token=token)
+    model = PeftModel.from_pretrained(model, adapter, token=token)
     model.eval()
     return model, tok
 
-model, tok = load_model()
+model, tok = load_model(hf_token)
 
 if "messages" not in st.session_state:
     st.session_state.messages = []
