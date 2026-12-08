@@ -1,18 +1,26 @@
 import streamlit as st
 import torch
+import os
 from transformers import AutoModelForCausalLM, AutoTokenizer
 from peft import PeftModel
 
 st.title("🤖 kkadmegtessIA - Chat")
 st.write("Modèle Qwen2.5-0.5B fine-tuné (LoRA). Posez vos questions en français !")
 
+# Token Hugging Face (depuis secrets Streamlit ou env)
+hf_token = None
+try:
+    hf_token = st.secrets["HF_TOKEN"]
+except Exception:
+    hf_token = os.environ.get("HF_TOKEN")
+
 @st.cache_resource
 def load_model():
     base = "Qwen/Qwen2.5-0.5B-Instruct"
     adapter = "CJDGFJDF/kkadmegtessIA"
-    tok = AutoTokenizer.from_pretrained(adapter)
-    model = AutoModelForCausalLM.from_pretrained(base, torch_dtype=torch.float32)
-    model = PeftModel.from_pretrained(model, adapter)
+    tok = AutoTokenizer.from_pretrained(adapter, token=hf_token)
+    model = AutoModelForCausalLM.from_pretrained(base, torch_dtype=torch.float32, token=hf_token)
+    model = PeftModel.from_pretrained(model, adapter, token=hf_token)
     model.eval()
     return model, tok
 
